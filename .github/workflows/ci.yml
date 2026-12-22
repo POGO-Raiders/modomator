@@ -45,17 +45,12 @@ jobs:
         run: node DeployToFtp.mjs
 
   # Keep the public GitHub Pages mirror in sync with the same production build.
+  # Upload and deploy are separate jobs so deploy-pages can see the artifact
+  # (actions/deploy-pages#451).
   pages:
     needs: test
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -68,5 +63,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build
+
+  pages-deploy:
+    needs: pages
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5

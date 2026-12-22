@@ -17,6 +17,8 @@ Small React app for composing Pokémon GO Raiders / Dyno moderation commands (wa
 | `npm run predeploy` / `npm run deploy` | Build and publish to GitHub Pages (`homepage` in `package.json`)                                                             |
 | `npm run ftpDeploy`                    | Upload `build/` to the configured FTP server (`DeployToFtp.mjs`)                                                             |
 
+Pushes to `master` run CI, then publish the same build to [pogoraiders.gg/modomator](https://www.pogoraiders.gg/modomator/) and [pogo-raiders.github.io/modomator](https://pogo-raiders.github.io/modomator/).
+
 ## Layout
 
 - `src/moderation/` — domain types, maps, preview text, clipboard helpers

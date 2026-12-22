@@ -2,7 +2,7 @@
   "name": "modomator",
   "version": "1.4.3",
   "private": true,
-  "homepage": "https://blakeheyman.github.io/modomator/",
+  "homepage": "https://pogo-raiders.github.io/modomator/",
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "antd": "^6.7.4",

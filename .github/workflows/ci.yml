@@ -5,6 +5,9 @@ on:
     branches: [main, master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -40,3 +43,30 @@ jobs:
           POGORAIDERS_FTP_PORT: ${{ secrets.POGORAIDERS_FTP_PORT }}
           POGORAIDERS_FTP_REMOTE_ROOT: ${{ secrets.POGORAIDERS_FTP_REMOTE_ROOT }}
         run: node DeployToFtp.mjs
+
+  # Keep the public GitHub Pages mirror in sync with the same production build.
+  pages:
+    needs: test
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build
+      - id: deployment
+        uses: actions/deploy-pages@v5
